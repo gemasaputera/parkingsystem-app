@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronDown } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { usePreventRemove, useRouter } from 'expo-router';
 
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/ui/text-input';
@@ -27,8 +27,29 @@ export default function PetugasCreateScreen() {
   const [username, setUsername] = useState('');
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<{ password: string } | null>(null);
+  // Set (ref + state) by "Selesai"; the ref is read synchronously inside the
+  // prevent-remove callback, the state lets the hook release its hold.
+  const acknowledgedRef = useRef(false);
+  const [acknowledged, setAcknowledged] = useState(false);
+
+  // Swiping the sheet down mid-request would create the account without ever
+  // showing the generated password; swiping on the password view would lose
+  // it (shown exactly once). Block dismissal until "Selesai".
+  usePreventRemove(busy || (!!created && !acknowledged), ({ repeat }) => {
+    if (acknowledgedRef.current) {
+      repeat();
+      return;
+    }
+    Alert.alert(
+      busy ? 'Sedang memproses' : 'Simpan password dulu',
+      busy
+        ? 'Tunggu sebentar — akun sedang dibuat.'
+        : 'Password hanya ditampilkan sekali. Salin dulu, lalu tekan Selesai.',
+    );
+  });
 
   async function handleCreate() {
+    if (busy) return;
     if (!name.trim() || !username.trim()) {
       Alert.alert('Lengkapi data', 'Nama dan username wajib diisi.');
       return;
@@ -54,7 +75,14 @@ export default function PetugasCreateScreen() {
           Password berikut hanya ditampilkan sekali — salin dan bagikan ke petugas:
         </ThemedText>
         <Text style={styles.password}>{created.password}</Text>
-        <Button label="Selesai" onPress={() => router.back()} />
+        <Button
+          label="Selesai"
+          onPress={() => {
+            acknowledgedRef.current = true;
+            setAcknowledged(true);
+            router.back();
+          }}
+        />
       </ThemedView>
     );
   }
