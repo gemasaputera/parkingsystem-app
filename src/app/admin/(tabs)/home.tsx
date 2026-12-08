@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BarChart } from 'react-native-gifted-charts';
 
@@ -38,39 +38,50 @@ export default function AdminHomeScreen() {
   const [todayCount, setTodayCount] = useState<number | null>(null);
   const [rows, setRows] = useState<DayRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const [summary, counts] = await Promise.all([
-        supabase.rpc('today_summary'),
-        supabase.rpc('daily_counts', {
-          p_from: days[0].day,
-          p_to: days[days.length - 1].day,
-        }),
-      ]);
-      if (cancelled) return;
-      if (summary.error) {
-        setError(summary.error.message);
-        return;
-      }
-      setTodayCount(summary.data ?? 0);
-      if (counts.error) {
-        setError(counts.error.message);
-        return;
-      }
-      setRows(
-        (counts.data ?? []).map((r) => ({
-          day: r.day,
-          motorcycles: Number(r.motorcycles),
-          earnings: Number(r.earnings),
-        })),
-      );
-    })();
-    return () => {
-      cancelled = true;
-    };
+  // Loads today's summary and the ranged chart data; used by the initial
+  // fetch, range switches, and pull-to-refresh.
+  const load = useCallback(async () => {
+    const [summary, counts] = await Promise.all([
+      supabase.rpc('today_summary'),
+      supabase.rpc('daily_counts', {
+        p_from: days[0].day,
+        p_to: days[days.length - 1].day,
+      }),
+    ]);
+    setError(null);
+    if (summary.error) {
+      setError(summary.error.message);
+      return;
+    }
+    setTodayCount(summary.data ?? 0);
+    if (counts.error) {
+      setError(counts.error.message);
+      return;
+    }
+    setRows(
+      (counts.data ?? []).map((r) => ({
+        day: r.day,
+        motorcycles: Number(r.motorcycles),
+        earnings: Number(r.earnings),
+      })),
+    );
   }, [days]);
+
+  // Runs on mount, on every refocus (fresh data when returning to the tab),
+  // and whenever the range changes (load depends on days).
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  }, [load]);
 
   const byDay = useMemo(() => {
     const map = new Map<string, DayRow>();
@@ -102,10 +113,22 @@ export default function AdminHomeScreen() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safe}>
-        {error ? <ThemedText type="small">Gagal memuat data: {error}</ThemedText> : null}
-        <View style={styles.header}>
-          <LiveJakartaClock style={styles.date} />
-        </View>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={Brand.primary}
+              colors={[Brand.primary]}
+              progressBackgroundColor={Brand.surface}
+            />
+          }>
+          {error ? <ThemedText type="small">Gagal memuat data: {error}</ThemedText> : null}
+          <View style={styles.header}>
+            <LiveJakartaClock style={styles.date} />
+          </View>
 
         <View style={styles.card}>
           <ThemedText type="small">Hari ini sudah masuk</ThemedText>
@@ -165,6 +188,7 @@ export default function AdminHomeScreen() {
             </>
           )}
         </View>
+        </ScrollView>
       </SafeAreaView>
     </ThemedView>
   );
@@ -172,7 +196,8 @@ export default function AdminHomeScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Brand.background },
-  safe: { flex: 1, paddingHorizontal: 24, gap: 16 },
+  safe: { flex: 1, paddingHorizontal: 24 },
+  scrollContent: { gap: 16, flexGrow: 1 },
   header: { marginTop: 16 },
   date: { fontFamily: FontFamily.bold, fontSize: 32, lineHeight: 38, color: Brand.text },
   card: {
