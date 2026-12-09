@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { KeyRoundIcon } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,8 @@ import { TextInput } from '@/components/ui/text-input';
 import { SheetModal } from '@/components/ui/sheet-modal';
 import { Brand, FontFamily } from '@/constants/theme';
 import { supabase } from '@/utils/supabase';
+
+type PasswordResult = { kind: 'success' } | { kind: 'error'; message: string } | null;
 
 type ProfileActionsProps = {
   /** Optional card heading (the Pengaturan design labels this card "Akun"). */
@@ -26,7 +28,7 @@ export function ProfileActions({ title, style }: ProfileActionsProps) {
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [result, setResult] = useState<PasswordResult>(null);
 
   async function handleChangePassword() {
     setError(null);
@@ -52,13 +54,15 @@ export function ProfileActions({ title, style }: ProfileActionsProps) {
     });
     if (reauthError) {
       setBusy(false);
-      setError('Password saat ini salah.');
+      setShowPasswordSheet(false);
+      setResult({ kind: 'error', message: 'Password saat ini salah.' });
       return;
     }
     const { error: updateError } = await supabase.auth.updateUser({ password: next });
     if (updateError) {
       setBusy(false);
-      setError(updateError.message);
+      setShowPasswordSheet(false);
+      setResult({ kind: 'error', message: updateError.message });
       return;
     }
     const { error: gateError } = await supabase.rpc('complete_password_change');
@@ -70,8 +74,8 @@ export function ProfileActions({ title, style }: ProfileActionsProps) {
     setCurrent('');
     setNext('');
     setConfirm('');
-    setSuccess(true);
     setShowPasswordSheet(false);
+    setResult({ kind: 'success' });
   }
 
   function closeSheet() {
@@ -83,13 +87,9 @@ export function ProfileActions({ title, style }: ProfileActionsProps) {
     <View style={[styles.card, style]}>
       {title ? <Text style={styles.cardTitle}>{title}</Text> : null}
 
-      {success ? <Text style={styles.success}>Password berhasil diubah.</Text> : null}
       <Pressable
         accessibilityRole="button"
-        onPress={() => {
-          setSuccess(false);
-          setShowPasswordSheet(true);
-        }}
+        onPress={() => setShowPasswordSheet(true)}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
         <KeyRoundIcon size={16} color={Brand.textPlaceholder} />
         <View style={styles.rowContent}>
@@ -98,27 +98,29 @@ export function ProfileActions({ title, style }: ProfileActionsProps) {
         </View>
       </Pressable>
 
-      <SheetModal visible={showPasswordSheet} onClose={closeSheet} title="Ubah Password">
-        <TextInput
+      <SheetModal visible={showPasswordSheet} onClose={closeSheet} title="Ubah Password">        <TextInput
           label="Password Saat Ini"
+          key="current-password"
           placeholder="Password saat ini"
-          secureTextEntry
+          isPassword
           value={current}
           onChangeText={setCurrent}
           status={error ? 'error' : 'default'}
         />
         <TextInput
           label="Password Baru"
+          key="new-password"
           placeholder="Minimal 8 karakter"
-          secureTextEntry
+          isPassword
           value={next}
           onChangeText={setNext}
           status={error ? 'error' : 'default'}
         />
         <TextInput
           label="Konfirmasi Password Baru"
+          key="confirm-password"
           placeholder="Ulangi password baru"
-          secureTextEntry
+          isPassword
           value={confirm}
           onChangeText={setConfirm}
           status={error ? 'error' : 'default'}
@@ -133,6 +135,27 @@ export function ProfileActions({ title, style }: ProfileActionsProps) {
             onPress={handleChangePassword}
           />
         </View>
+      </SheetModal>
+
+      {/* Result sheet (Figma `User - Reset Password - Success`): success uses
+          the OK-hands art, failure uses the failed illustration; Oke closes. */}
+      <SheetModal visible={result !== null} onClose={() => setResult(null)}>
+        <Text style={styles.resultTitle}>
+          {result?.kind === 'error' ? 'Gagal Mengubah Password' : 'Berhasil Mengubah Password'}
+        </Text>
+        <Image
+          source={
+            result?.kind === 'error'
+              ? require('@/assets/images/failed-illustration-man-put-hand-on-head.png')
+              : require('@/assets/images/success-illustration-ok-hands.png')
+          }
+          style={styles.resultImage}
+          resizeMode="contain"
+        />
+        <Text style={styles.resultCopy}>
+          {result?.kind === 'error' ? result.message : 'Password kamu sudah diperbarui.'}
+        </Text>
+        <Button label="Oke" onPress={() => setResult(null)} />
       </SheetModal>
     </View>
   );
@@ -164,12 +187,21 @@ const styles = StyleSheet.create({
   rowSubtitle: { fontFamily: FontFamily.regular, fontSize: 14, lineHeight: 20, color: Brand.textPlaceholder },
   buttonRow: { flexDirection: 'row', gap: 12 },
   half: { flex: 1 },
-  success: {
+  resultTitle: {
+    fontFamily: FontFamily.bold,
+    fontSize: 26,
+    lineHeight: 34,
+    color: Brand.text,
+    textAlign: 'center',
+    marginTop: 8,
+  },
+  resultImage: { width: 200, height: 183, alignSelf: 'center' },
+  resultCopy: {
     fontFamily: FontFamily.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: Brand.success,
-    marginBottom: 8,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Brand.text,
+    textAlign: 'center',
   },
   pressed: { opacity: 0.6 },
 });
