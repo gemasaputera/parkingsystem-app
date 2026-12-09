@@ -15,11 +15,20 @@ function toEmail(input: string): string {
   return input.includes('@') ? input : syntheticEmail(input);
 }
 
+/** Email/username alphabet: letters, digits, @ . _ + - — everything else
+ *  (spaces, < > ( ) quotes, emoji, ...) is stripped as it is typed. */
+const IDENTIFIER_DISALLOWED = /[^A-Za-z0-9@._+-]/g;
+
+function sanitizeIdentifier(raw: string): string {
+  return raw.replace(IDENTIFIER_DISALLOWED, '');
+}
+
 export default function LoginScreen() {
   const { reason } = useLocalSearchParams<{ reason?: string }>();
   const router = useRouter();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [identifierError, setIdentifierError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -74,9 +83,17 @@ export default function LoginScreen() {
             autoCorrect={false}
             keyboardType="email-address"
             value={identifier}
-            onChangeText={setIdentifier}
-            status={error ? 'error' : 'default'}
-            helper={error ?? undefined}
+            onChangeText={(raw) => {
+              const cleaned = sanitizeIdentifier(raw);
+              if (cleaned !== raw) {
+                setIdentifierError('Spasi dan simbol tidak diperbolehkan.');
+              } else if (identifierError) {
+                setIdentifierError(null);
+              }
+              setIdentifier(cleaned);
+            }}
+            status={identifierError || error ? 'error' : 'default'}
+            helper={(identifierError ?? error) ?? undefined}
           />
           <TextInput
             label="Password"
