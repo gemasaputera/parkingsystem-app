@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { MoreHorizontal } from 'lucide-react-native';
+import { MoreVertical } from 'lucide-react-native';
 import { Brand, FontFamily } from '@/constants/theme';
 import { type Profile } from '@/utils/supabase';
 import Chip from './ui/chip';
@@ -33,7 +33,7 @@ const PetugasCard = ({ account, onPressMore }: PetugasCardProps) => {
                 onPress={() => onPressMore(account)}
                 style={styles.moreButton}
                 hitSlop={8}>
-                <MoreHorizontal size={22} color={Brand.textPlaceholder} />
+                <MoreVertical size={24} color={Brand.textPlaceholder} />
             </Pressable>
         </View>
     )

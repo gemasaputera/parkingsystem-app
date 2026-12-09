@@ -74,10 +74,9 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: FontFamily.bold,
-    fontSize: 20,
+    fontSize: 24,
     lineHeight: 28,
     color: Brand.text,
-    textAlign: 'center',
     marginTop: 4,
   },
 });
