@@ -216,10 +216,10 @@ export default function PetugasScreen() {
 function generatePassword(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789#$%&';
   let out = '';
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 3; i++) {
     out += chars[Math.floor(Math.random() * chars.length)];
   }
-  return out;
+  return `parkir#${out}`;
 }
 
 const styles = StyleSheet.create({

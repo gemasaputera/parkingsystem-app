@@ -13,10 +13,10 @@ import { supabase } from '@/utils/supabase';
 function generatePassword(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789#$%&';
   let out = '';
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 3; i++) {
     out += chars[Math.floor(Math.random() * chars.length)];
   }
-  return out;
+  return `parkir#${out}`;
 }
 
 /** Create attendant (USR-1) — Figma "User - Create" bottom sheet.
