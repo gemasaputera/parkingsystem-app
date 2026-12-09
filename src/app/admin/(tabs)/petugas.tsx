@@ -10,6 +10,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Brand, FontFamily } from '@/constants/theme';
 import { supabase, type Profile } from '@/utils/supabase';
+import PetugasCard from '@/components/petugas-card';
 
 type RowAction = 'rename' | 'reset' | null;
 
@@ -126,47 +127,20 @@ export default function PetugasScreen() {
           data={accounts ?? []}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
-            <View style={styles.card}>
-              <View style={styles.rowMain}>
-                <Text style={styles.name}>{item.full_name}</Text>
-                <Text style={styles.username}>@{item.username}</Text>
-                <View
-                  style={[styles.badge, { backgroundColor: item.active ? '#E7F6EE' : '#FDECEC' }]}>
-                  <Text style={[styles.badgeText, { color: item.active ? Brand.success : Brand.primary }]}>
-                    {item.role === 'admin' ? 'Admin' : item.active ? 'Aktif' : 'Non-aktif'}
-                  </Text>
-                </View>
-              </View>
-              <View style={styles.actions}>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => {
-                    setActionUser(item);
-                    setRowAction('rename');
-                    setInputValue(item.full_name);
-                  }}>
-                  <Text style={styles.actionText}>Ubah Nama</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => {
-                    setActionUser(item);
-                    setRowAction('reset');
-                  }}>
-                  <Text style={styles.actionText}>Reset Password</Text>
-                </Pressable>
-                {item.role !== 'admin' ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={busy}
-                    onPress={() => toggleActive(item)}>
-                    <Text style={[styles.actionText, { color: Brand.primary }]}>
-                      {item.active ? 'Non-aktifkan' : 'Aktifkan'}
-                    </Text>
-                  </Pressable>
-                ) : null}
-              </View>
-            </View>
+            <PetugasCard
+              account={item}
+              busy={busy}
+              onRename={(account) => {
+                setActionUser(account);
+                setRowAction('rename');
+                setInputValue(account.full_name);
+              }}
+              onReset={(account) => {
+                setActionUser(account);
+                setRowAction('reset');
+              }}
+              onToggleActive={toggleActive}
+            />
           )}
           ListEmptyComponent={
             accounts ? (
@@ -246,19 +220,6 @@ const styles = StyleSheet.create({
   },
   addText: { fontFamily: FontFamily.bold, fontSize: 16, color: Brand.surface },
   list: { gap: 8, paddingBottom: 24 },
-  card: {
-    backgroundColor: Brand.surface,
-    borderRadius: 12,
-    padding: 16,
-    gap: 8,
-  },
-  rowMain: { gap: 2, alignItems: 'flex-start' },
-  name: { fontFamily: FontFamily.bold, fontSize: 16, color: Brand.text },
-  username: { fontFamily: FontFamily.regular, fontSize: 13, color: Brand.textPlaceholder },
-  badge: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2, marginTop: 4 },
-  badgeText: { fontFamily: FontFamily.semiBold, fontSize: 11 },
-  actions: { flexDirection: 'row', gap: 16, flexWrap: 'wrap' },
-  actionText: { fontFamily: FontFamily.semiBold, fontSize: 13, color: Brand.secondary },
   panel: {
     backgroundColor: Brand.surface,
     borderRadius: 12,
