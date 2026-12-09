@@ -9,7 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { Brand, FontFamily, Radius } from '@/constants/theme';
+import { Brand, FontFamily, FontPoppins, Radius } from '@/constants/theme';
 
 export type SelectType = 'bordered' | 'underline' | 'ghost';
 export type SelectStatus = 'default' | 'error' | 'success';
@@ -127,11 +127,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   valueText: {
-    fontFamily: FontFamily.regular,
+    fontFamily: FontPoppins.semiBold,
     color: Brand.text,
   },
   placeholderText: {
-    fontFamily: FontFamily.regular,
+    fontFamily: FontPoppins.semiBold,
     color: Brand.textPlaceholder,
   },
   helper: {
