@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import {HomeIcon, User} from 'lucide-react-native';
+import { HomeIcon, User } from 'lucide-react-native';
 
 import { Brand, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -23,14 +23,6 @@ export default function PenjagaTabsLayout() {
           tabBarIcon: ({ color, size }) => <HomeIcon size={size} color={String(color)} />,
         }}
       />
-      {/* <Tabs.Screen
-        name="scan"
-        options={{
-          title: 'Scan',
-          tabBarStyle: { display: 'none' },
-          tabBarIcon: ({ color, size }) => <Feather name="camera" size={size} color={String(color)} />,
-        }}
-      /> */}
       <Tabs.Screen
         name="akun"
         options={{

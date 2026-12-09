@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import Feather from '@expo/vector-icons/Feather';
+import { HomeIcon, User, Settings } from 'lucide-react-native';
 
 import { Brand, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -20,21 +20,21 @@ export default function AdminTabsLayout() {
         name="home"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => <Feather name="home" size={size} color={String(color)} />,
+          tabBarIcon: ({ color, size }) => <HomeIcon size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen
         name="petugas"
         options={{
           title: 'Petugas',
-          tabBarIcon: ({ color, size }) => <Feather name="users" size={size} color={String(color)} />,
+          tabBarIcon: ({ color, size }) => <User size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen
         name="pengaturan"
         options={{
           title: 'Pengaturan',
-          tabBarIcon: ({ color, size }) => <Feather name="settings" size={size} color={String(color)} />,
+          tabBarIcon: ({ color, size }) => <Settings size={size} color={String(color)} />,
         }}
       />
     </Tabs>
