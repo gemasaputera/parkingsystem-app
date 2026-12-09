@@ -23,11 +23,19 @@ function sanitizeIdentifier(raw: string): string {
   return raw.replace(IDENTIFIER_DISALLOWED, '');
 }
 
+/** Passwords may not contain whitespace — stripped as it is typed. */
+const PASSWORD_DISALLOWED = /\s/g;
+
+function sanitizePassword(raw: string): string {
+  return raw.replace(PASSWORD_DISALLOWED, '');
+}
+
 export default function LoginScreen() {
   const { reason } = useLocalSearchParams<{ reason?: string }>();
   const router = useRouter();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [identifierError, setIdentifierError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -99,8 +107,17 @@ export default function LoginScreen() {
             label="Password"
             placeholder="Masukkan password"
             value={password}
-            onChangeText={setPassword}
-            status={error ? 'error' : 'default'}
+            onChangeText={(raw) => {
+              const cleaned = sanitizePassword(raw);
+              if (cleaned !== raw) {
+                setPasswordError('Password tidak boleh mengandung spasi.');
+              } else if (passwordError) {
+                setPasswordError(null);
+              }
+              setPassword(cleaned);
+            }}
+            status={passwordError || error ? 'error' : 'default'}
+            helper={(passwordError ?? error) ?? undefined}
           />
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
             <Pressable accessibilityRole="link" onPress={() => router.push('/forgot-password')}>
