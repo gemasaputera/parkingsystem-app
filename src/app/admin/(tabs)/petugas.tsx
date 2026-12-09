@@ -7,6 +7,7 @@ import { KeyRound, Pencil, Trash2, UserCheck, UserPlus, UserX } from 'lucide-rea
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/ui/text-input';
 import { SheetModal } from '@/components/ui/sheet-modal';
+import { ResultSheet } from '@/components/ui/result-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Brand, FontFamily } from '@/constants/theme';
@@ -27,6 +28,7 @@ export default function PetugasScreen() {
   const [busy, setBusy] = useState(false);
   const [actionSheetUser, setActionSheetUser] = useState<Profile | null>(null);
   const [deleteConfirmUser, setDeleteConfirmUser] = useState<Profile | null>(null);
+  const [deleteResult, setDeleteResult] = useState<{ kind: 'success' } | { kind: 'error'; message: string } | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -108,10 +110,14 @@ export default function PetugasScreen() {
     });
     setBusy(false);
     if (fnError || (data && data.error)) {
-      Alert.alert('Gagal menghapus', (data && data.error) || fnError?.message || 'unknown error');
+      setDeleteResult({
+        kind: 'error',
+        message: (data && data.error) || fnError?.message || 'unknown error',
+      });
       return;
     }
     setDeleteConfirmUser(null);
+    setDeleteResult({ kind: 'success' });
     load();
   }
 
@@ -264,7 +270,20 @@ export default function PetugasScreen() {
           </View>
         </SheetModal>
 
-        {/* Rename / reset-password inline panel */}
+        {/* Delete result — same outcome sheet as the other admin flows. */}
+      <ResultSheet
+        visible={deleteResult !== null}
+        onClose={() => setDeleteResult(null)}
+        kind={deleteResult?.kind === 'error' ? 'error' : 'success'}
+        title={deleteResult?.kind === 'error' ? 'Gagal Menghapus' : 'Berhasil Menghapus'}
+        message={
+          deleteResult?.kind === 'error'
+            ? deleteResult.message
+            : 'Anda berhasil menghapus petugas tersebut.'
+        }
+      />
+
+      {/* Rename / reset-password inline panel */}
         {actionUser && rowAction ? (
           <View style={styles.panel}>
             <ThemedText type="small">

@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { KeyRoundIcon } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/ui/text-input';
 import { SheetModal } from '@/components/ui/sheet-modal';
+import { ResultSheet } from '@/components/ui/result-sheet';
 import { Brand, FontFamily } from '@/constants/theme';
 import { supabase } from '@/utils/supabase';
 
@@ -138,26 +139,14 @@ export function ProfileActions({ title, style }: ProfileActionsProps) {
         </View>
       </SheetModal>
 
-      {/* Result sheet (Figma `User - Reset Password - Success`): success uses
-          the OK-hands art, failure uses the failed illustration; Oke closes. */}
-      <SheetModal visible={result !== null} onClose={() => setResult(null)}>
-        <Text style={styles.resultTitle}>
-          {result?.kind === 'error' ? 'Gagal Mengubah Password' : 'Berhasil Mengubah Password'}
-        </Text>
-        <Image
-          source={
-            result?.kind === 'error'
-              ? require('@/assets/images/failed-illustration-man-put-hand-on-head.png')
-              : require('@/assets/images/success-illustration-ok-hands.png')
-          }
-          style={styles.resultImage}
-          resizeMode="contain"
-        />
-        <Text style={styles.resultCopy}>
-          {result?.kind === 'error' ? result.message : 'Password kamu sudah diperbarui.'}
-        </Text>
-        <Button label="Oke" onPress={() => setResult(null)} />
-      </SheetModal>
+      {/* Result sheet (Figma `User - Reset Password - Success`). */}
+      <ResultSheet
+        visible={result !== null}
+        onClose={() => setResult(null)}
+        kind={result?.kind === 'error' ? 'error' : 'success'}
+        title={result?.kind === 'error' ? 'Gagal Mengubah Password' : 'Berhasil Mengubah Password'}
+        message={result?.kind === 'error' ? result.message : 'Password kamu sudah diperbarui.'}
+      />
     </View>
   );
 }
@@ -188,21 +177,5 @@ const styles = StyleSheet.create({
   rowSubtitle: { fontFamily: FontFamily.regular, fontSize: 14, lineHeight: 20, color: Brand.textPlaceholder },
   buttonRow: { flexDirection: 'row', gap: 12 },
   half: { flex: 1 },
-  resultTitle: {
-    fontFamily: FontFamily.bold,
-    fontSize: 26,
-    lineHeight: 34,
-    color: Brand.text,
-    textAlign: 'center',
-    marginTop: 8,
-  },
-  resultImage: { width: 200, height: 183, alignSelf: 'center' },
-  resultCopy: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    lineHeight: 20,
-    color: Brand.text,
-    textAlign: 'center',
-  },
   pressed: { opacity: 0.6 },
 });

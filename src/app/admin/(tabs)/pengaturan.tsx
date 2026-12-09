@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LogOutIcon, TagIcon } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/ui/text-input';
 import { SheetModal } from '@/components/ui/sheet-modal';
+import { ResultSheet } from '@/components/ui/result-sheet';
 import { ProfileActions } from '@/components/profile-actions';
 import { ThemedView } from '@/components/themed-view';
 import { Brand, FontFamily, FontPoppins } from '@/constants/theme';
@@ -158,26 +159,17 @@ export default function PengaturanScreen() {
       </SheetModal>
 
       {/* Harga Parkir result sheet — same pattern as Ubah Password. */}
-      <SheetModal visible={priceResult !== null} onClose={() => setPriceResult(null)}>
-        <Text style={styles.resultTitle}>
-          {priceResult?.kind === 'error' ? 'Gagal Mengubah Harga' : 'Berhasil Mengubah Harga'}
-        </Text>
-        <Image
-          source={
-            priceResult?.kind === 'error'
-              ? require('@/assets/images/failed-illustration-man-put-hand-on-head.png')
-              : require('@/assets/images/success-illustration-ok-hands.png')
-          }
-          style={styles.resultImage}
-          resizeMode="contain"
-        />
-        <Text style={styles.resultCopy}>
-          {priceResult?.kind === 'error'
+      <ResultSheet
+        visible={priceResult !== null}
+        onClose={() => setPriceResult(null)}
+        kind={priceResult?.kind === 'error' ? 'error' : 'success'}
+        title={priceResult?.kind === 'error' ? 'Gagal Mengubah Harga' : 'Berhasil Mengubah Harga'}
+        message={
+          priceResult?.kind === 'error'
             ? priceResult.message
-            : `Harga parkir diubah menjadi ${formatRupiah(priceResult?.price ?? 0)}.`}
-        </Text>
-        <Button label="Oke" onPress={() => setPriceResult(null)} />
-      </SheetModal>
+            : `Harga parkir diubah menjadi ${formatRupiah(priceResult?.price ?? 0)}.`
+        }
+      />
 
       <SheetModal visible={showLogoutSheet} onClose={() => setShowLogoutSheet(false)} title="Keluar dari Parkirin?">
         <Text style={styles.sheetCopy}>
@@ -288,22 +280,6 @@ const styles = StyleSheet.create({
     color: Brand.textPlaceholder,
   },
   pressed: { opacity: 0.6 },
-  resultTitle: {
-    fontFamily: FontFamily.bold,
-    fontSize: 26,
-    lineHeight: 34,
-    color: Brand.text,
-    textAlign: 'center',
-    marginTop: 8,
-  },
-  resultImage: { width: 200, height: 183, alignSelf: 'center' },
-  resultCopy: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    lineHeight: 20,
-    color: Brand.text,
-    textAlign: 'center',
-  },
   sheetCopy: {
     fontFamily: FontFamily.regular,
     fontSize: 14,
