@@ -17,7 +17,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { ScanResultSheet } from '@/components/scan-result-sheet';
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/ui/text-input';
-import { Brand, FontFamily } from '@/constants/theme';
+import { Brand, FontFamily, FontPoppins } from '@/constants/theme';
 import { jakartaDateFromIso } from '@/utils/jakarta-date';
 import { addOutboxEntry, countUnconfirmedForToday, isPlateKnownToday } from '@/utils/outbox';
 import { clearScanDraft, getScanDraft } from '@/utils/scan-draft';
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 32, paddingBottom: 24 },
   preview: { width: '100%', aspectRatio: 4 / 3, backgroundColor: Brand.border },
   plateField: { marginTop: 24 },
-  plateInput: { fontFamily: FontFamily.bold, fontSize: 20 },
+  plateInput: { fontFamily: FontPoppins.bold, fontSize: 20 },
   warning: {
     marginTop: 8,
     fontFamily: FontFamily.medium,
