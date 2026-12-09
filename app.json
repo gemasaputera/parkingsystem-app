@@ -49,7 +49,9 @@
         "expo-build-properties",
         {
           "android": {
-            "enableSeparateBuildPerCPUArchitecture": true
+            // Real Android devices are arm64; x86/x86_64 slices are for
+            // emulators only and quadruple the APK size.
+            "buildArchs": ["arm64-v8a"]
           }
         }
       ]
