@@ -98,7 +98,8 @@ export function ProfileActions({ title, style }: ProfileActionsProps) {
         </View>
       </Pressable>
 
-      <SheetModal visible={showPasswordSheet} onClose={closeSheet} title="Ubah Password">        <TextInput
+      <SheetModal visible={showPasswordSheet} onClose={closeSheet} title="Ubah Password">
+        <TextInput
           label="Password Saat Ini"
           key="current-password"
           placeholder="Password saat ini"
