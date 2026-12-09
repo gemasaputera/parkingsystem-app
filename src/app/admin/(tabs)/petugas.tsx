@@ -150,7 +150,7 @@ export default function PetugasScreen() {
         <View style={styles.headerRow}>
           <ThemedText type="subtitle">Petugas</ThemedText>
         </View>
-        <View>
+        <View style={{marginBottom: 16}}>
           <Pressable
             accessibilityRole="button"
             style={styles.addButton}
@@ -178,9 +178,11 @@ export default function PetugasScreen() {
           contentContainerStyle={styles.list}
         />
 
-        {/* Action sheet (Figma `38-1710`) — opened from a card's •••. */}
+        {/* Action sheet (Figma `38-1710`) — opened from a card's •••.
+            Inactive accounts can only be reactivated or deleted. */}
         <SheetModal visible={actionSheetUser !== null} onClose={() => setActionSheetUser(null)}>
           <Text style={styles.sheetAccountName}>{actionSheetUser?.full_name}</Text>
+          {actionSheetUser?.active ? (
           <Pressable
             accessibilityRole="button"
             disabled={busy}
@@ -199,6 +201,8 @@ export default function PetugasScreen() {
               <Text style={styles.actionRowSubtitle}>Mengubah data petugas</Text>
             </View>
           </Pressable>
+          ) : null}
+          {actionSheetUser?.active ? (
           <Pressable
             accessibilityRole="button"
             disabled={busy}
@@ -215,6 +219,7 @@ export default function PetugasScreen() {
               <Text style={styles.actionRowSubtitle}>Membuat password baru untuk petugas</Text>
             </View>
           </Pressable>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             disabled={busy}
@@ -482,11 +487,10 @@ const styles = StyleSheet.create({
     color: Brand.textPlaceholder,
   },
   sheetCopy: {
-    fontFamily: FontFamily.regular,
+    fontFamily: FontFamily.semiBold,
     fontSize: 14,
     lineHeight: 20,
     color: Brand.textPlaceholder,
-    textAlign: 'center',
   },
   sheetActions: { gap: 8 },
   password: {
