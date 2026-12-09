@@ -171,7 +171,7 @@ export default function PengaturanScreen() {
         }
       />
 
-      <SheetModal visible={showLogoutSheet} onClose={() => setShowLogoutSheet(false)} title="Keluar dari Parkirin?">
+      <SheetModal visible={showLogoutSheet} onClose={() => setShowLogoutSheet(false)} title="Keluar dari E-Parkir Barokah?">
         <Text style={styles.sheetCopy}>
           Sesi kamu akan diakhiri. Kamu perlu login lagi untuk melanjutkan.
         </Text>

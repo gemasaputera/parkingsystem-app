@@ -251,7 +251,7 @@ export default function ScanScreen() {
             <Feather name="camera-off" size={44} color={Brand.textPlaceholder} />
             <Text style={styles.messageTitle}>Kamera dibutuhkan</Text>
             <Text style={styles.messageText}>
-              Parkirin membutuhkan kamera untuk memindai plat nomor motor.
+              E-Parkir Barokah membutuhkan kamera untuk memindai plat nomor motor.
             </Text>
             {permission.canAskAgain ? (
               <Button
