@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 import { Brand, FontFamily, FontPoppins } from '@/constants/theme';
+import Chip from './ui/chip';
 
 interface ProfileCardProps {
     full_name: string;
@@ -23,11 +24,11 @@ const ProfileCard: React.FC<ProfileCardProps> = ({ full_name, username, email, r
                 </Text>
             </View>
             <View style={styles.profileInfo}>
-                <View>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', maxWidth: 120, gap: 4, borderRadius: 24, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: Brand.secondaryTint }}>
-                        <Text style={styles.badgeValue}>{role.charAt(0).toUpperCase() + role.slice(1)} Parkir</Text>
-                    </View>
-                </View>
+                <Chip
+                    value={role.charAt(0).toUpperCase() + role.slice(1) + " Parkir"}
+                    variant="muted"
+                    color="yellow"
+                />
                 <Text style={styles.profileName}>{full_name}</Text>
                 <Text style={styles.profileMeta}>@{username}</Text>
                 <Text style={styles.profileMeta}>{email}</Text>

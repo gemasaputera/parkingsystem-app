@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MoreHorizontal } from 'lucide-react-native';
 import { Brand, FontFamily } from '@/constants/theme';
 import { type Profile } from '@/utils/supabase';
+import Chip from './ui/chip';
 
 type PetugasCardProps = {
   account: Profile;
@@ -15,7 +16,14 @@ const PetugasCard = ({ account, onPressMore }: PetugasCardProps) => {
     return (
         <View style={styles.card}>
             <View style={styles.rowMain}>
-                <Text style={styles.name}>{account.full_name}</Text>
+                <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%'}}>
+                    <Text style={styles.name}>{account.full_name}</Text>
+                    <Chip
+                        value={account.active ? 'Active' : 'Inactive'}
+                        variant="muted"
+                        color={account.active ? 'green' : 'red'}
+                    />
+                </View>
                 <Text style={styles.username}>@{account.username}</Text>
                 <Text style={styles.email}>{account.email}</Text>
             </View>
@@ -42,7 +50,7 @@ const styles = StyleSheet.create({
     },
     rowMain: { gap: 2, alignItems: 'flex-start', flex: 1 },
     name: { fontFamily: FontFamily.bold, fontSize: 16, lineHeight: 22, color: Brand.text },
-    username: { fontFamily: FontFamily.bold, fontSize: 13, lineHeight: 18, color: Brand.textPlaceholder },
-    email: { fontFamily: FontFamily.regular, fontSize: 13, lineHeight: 18, color: Brand.textPlaceholder },
+    username: { fontFamily: FontFamily.bold, fontSize: 13, lineHeight: 18, color: Brand.textSubtitle },
+    email: { fontFamily: FontFamily.semiBold, fontSize: 13, lineHeight: 18, color: Brand.textSubtitle },
     moreButton: { padding: 8 },
 })

@@ -36,6 +36,8 @@ export const Brand = {
   secondary: '#FF8600',
   secondaryTint: '#FFF4E8',
   success: '#16A34A',
+  warning: '#F59E0B',
+  info: '#2563EB',
   disabledFill: '#E9E9E9',
   disabledText: '#A3A3A3',
   border: '#D9D9D9',
@@ -44,6 +46,7 @@ export const Brand = {
   avatarTint: '#F5BDC0',
   text: '#1E1E1E',
   textPlaceholder: '#A7A7A7',
+  textSubtitle: '#7f7f7f',
   focusRingPrimary: 'rgba(219, 34, 42, 0.25)',
   focusRingSecondary: 'rgba(255, 134, 0, 0.25)',
 } as const;
