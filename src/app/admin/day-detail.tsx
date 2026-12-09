@@ -1,18 +1,24 @@
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Pressable, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/ui/text-input';
+import { SheetModal } from '@/components/ui/sheet-modal';
+import { ResultSheet } from '@/components/ui/result-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Brand, FontFamily } from '@/constants/theme';
+import { Brand, FontFamily, FontPoppins } from '@/constants/theme';
 import { formatRupiah } from '@/utils/format';
 import { supabase } from '@/utils/supabase';
 
 type EntryRow = { id: string; plate: string; created_at: string; attendant: string };
+type VoidResult =
+  | { kind: 'success'; plate: string }
+  | { kind: 'error'; message: string }
+  | null;
 
 /** Admin day detail (DASH-2) — Figma `Detail Chart`: plate list for one day + void (ADM-1). */
 export default function DayDetailScreen() {
@@ -22,8 +28,10 @@ export default function DayDetailScreen() {
   const [rows, setRows] = useState<EntryRow[] | null>(null);
   const [summary, setSummary] = useState<{ motorcycles: number; earnings: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [voidingId, setVoidingId] = useState<string | null>(null);
+  const [voidEntry, setVoidEntry] = useState<EntryRow | null>(null);
   const [voidReason, setVoidReason] = useState('');
+  const [voidError, setVoidError] = useState<string | null>(null);
+  const [voidResult, setVoidResult] = useState<VoidResult>(null);
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -64,24 +72,30 @@ export default function DayDetailScreen() {
     setRefreshing(false);
   }, [load]);
 
+  function closeVoidSheet() {
+    setVoidEntry(null);
+    setVoidError(null);
+  }
+
   async function handleVoid() {
-    if (!voidingId) return;
+    if (!voidEntry) return;
     if (!voidReason.trim()) {
-      Alert.alert('Alasan wajib diisi', 'Tuliskan alasan pembatalan terlebih dahulu.');
+      setVoidError('Alasan pembatalan wajib diisi.');
       return;
     }
     setBusy(true);
     const { error: rpcError } = await supabase.rpc('void_entry', {
-      p_entry_id: voidingId,
+      p_entry_id: voidEntry.id,
       p_reason: voidReason.trim(),
     });
     setBusy(false);
     if (rpcError) {
-      Alert.alert('Gagal membatalkan', rpcError.message);
+      setVoidEntry(null);
+      setVoidResult({ kind: 'error', message: rpcError.message });
       return;
     }
-    setVoidingId(null);
-    setVoidReason('');
+    setVoidEntry(null);
+    setVoidResult({ kind: 'success', plate: voidEntry.plate });
     load();
   }
 
@@ -104,9 +118,13 @@ export default function DayDetailScreen() {
             <Feather name="arrow-left" size={22} color={Brand.text} />
           </Pressable>
           <ThemedText type="subtitle" style={styles.title}>
-            {dateText}
+            Analisa Harian
           </ThemedText>
         </View>
+
+        <ThemedText type="cardTitle" style={{ marginBottom: 16 }}>
+          {dateText}
+        </ThemedText>
 
         {error ? <ThemedText type="small">Gagal memuat data: {error}</ThemedText> : null}
 
@@ -129,17 +147,19 @@ export default function DayDetailScreen() {
           renderItem={({ item, index }) => (
             <View style={styles.row}>
               <View style={styles.rowMain}>
-                <Text style={styles.plate}>{item.plate}</Text>
-                <Text style={styles.meta}>
-                  {formatTime(item.created_at)} · {item.attendant}
-                </Text>
                 <Text style={styles.index}>#{index + 1}</Text>
+                <View style={{ flexDirection: 'column', gap: 0 }}>
+                  <Text style={styles.plate}>{item.plate}</Text>
+                  <Text style={styles.meta}>
+                    {formatTime(item.created_at)} · {item.attendant}
+                  </Text>
+                </View>
               </View>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
-                  setVoidingId(voidingId === item.id ? null : item.id);
-                  setVoidReason('');
+                  setVoidEntry(item);
+                  setVoidError(null);
                 }}
                 style={styles.voidButton}>
                 <Text style={styles.voidText}>Batalkan</Text>
@@ -163,20 +183,36 @@ export default function DayDetailScreen() {
           }
         />
 
-        {voidingId != null ? (
-          <View style={styles.voidPanel}>
-            <TextInput
-              label="Alasan Pembatalan"
-              placeholder="Contoh: salah input"
-              value={voidReason}
-              onChangeText={setVoidReason}
-            />
-            <View style={styles.voidActions}>
-              <Button label="Batal" variant="secondary" onPress={() => setVoidingId(null)} />
-              <Button label="Batalkan Entri" loading={busy} onPress={handleVoid} />
-            </View>
+        {/* Void form sheet — shows the plate being cancelled. */}
+        <SheetModal visible={voidEntry !== null} onClose={closeVoidSheet} title="Batalkan Entri">
+          <Text style={styles.sheetCopy}>Entri yang akan dibatalkan:</Text>
+          <Text style={styles.voidPlate}>{voidEntry?.plate}</Text>
+          <TextInput
+            label="Alasan Pembatalan"
+            placeholder="Contoh: salah input"
+            value={voidReason}
+            onChangeText={setVoidReason}
+            status={voidError ? 'error' : 'default'}
+            helper={voidError ?? undefined}
+          />
+          <View style={styles.sheetActions}>
+            <Button label="Batal" variant="secondary" disabled={busy} onPress={closeVoidSheet} />
+            <Button label="Batalkan Entri" loading={busy} onPress={handleVoid} />
           </View>
-        ) : null}
+        </SheetModal>
+
+        {/* Void outcome. */}
+        <ResultSheet
+          visible={voidResult !== null}
+          onClose={() => setVoidResult(null)}
+          kind={voidResult?.kind === 'error' ? 'error' : 'success'}
+          title={voidResult?.kind === 'error' ? 'Gagal Membatalkan' : 'Berhasil Membatalkan'}
+          message={
+            voidResult?.kind === 'error'
+              ? voidResult.message
+              : `Entri ${voidResult?.plate} berhasil dibatalkan.`
+          }
+        />
       </SafeAreaView>
     </ThemedView>
   );
@@ -209,8 +245,8 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 2,
   },
-  summaryValue: { fontFamily: FontFamily.bold, fontSize: 18, color: Brand.text },
-  summaryLabel: { fontFamily: FontFamily.regular, fontSize: 12, color: Brand.textPlaceholder },
+  summaryValue: { fontFamily: FontPoppins.bold, fontSize: 16, color: Brand.text },
+  summaryLabel: { fontFamily: FontPoppins.semiBold, fontSize: 14, color: Brand.textPlaceholder },
   list: { gap: 8, paddingBottom: 24 },
   row: {
     flexDirection: 'row',
@@ -221,9 +257,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   rowMain: { flex: 1, gap: 2 },
-  plate: { fontFamily: FontFamily.bold, fontSize: 16, color: Brand.text },
-  meta: { fontFamily: FontFamily.regular, fontSize: 13, color: Brand.textPlaceholder },
-  index: { fontFamily: FontFamily.regular, fontSize: 11, color: Brand.textPlaceholder },
+  plate: { fontFamily: FontPoppins.bold, fontSize: 16, color: Brand.text },
+  meta: { fontFamily: FontPoppins.semiBold, fontSize: 14, color: Brand.textSubtitle },
+  index: { fontFamily: FontPoppins.semiBold, fontSize: 16, color: Brand.textSubtitle },
   voidButton: {
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -233,12 +269,19 @@ const styles = StyleSheet.create({
     backgroundColor: Brand.surface,
   },
   voidText: { fontFamily: FontFamily.semiBold, fontSize: 13, color: Brand.primary },
-  voidPanel: {
-    backgroundColor: Brand.surface,
-    borderRadius: 12,
-    padding: 16,
-    gap: 12,
-    marginBottom: 8,
+  sheetCopy: {
+    fontFamily: FontFamily.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Brand.textPlaceholder,
+    textAlign: 'center',
   },
-  voidActions: { flexDirection: 'row', gap: 12 },
+  voidPlate: {
+    fontFamily: FontPoppins.bold,
+    fontSize: 20,
+    color: Brand.text,
+    letterSpacing: 1,
+    textAlign: 'center',
+  },
+  sheetActions: { flexDirection: 'row', gap: 12 },
 });
