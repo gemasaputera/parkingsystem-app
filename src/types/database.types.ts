@@ -121,6 +121,7 @@ export type Database = {
         Row: {
           active: boolean
           created_at: string
+          email: string
           full_name: string
           id: string
           must_change_password: boolean
@@ -131,6 +132,7 @@ export type Database = {
         Insert: {
           active?: boolean
           created_at?: string
+          email: string
           full_name: string
           id: string
           must_change_password?: boolean
@@ -145,6 +147,7 @@ export type Database = {
           must_change_password?: boolean
           role?: Database["public"]["Enums"]["user_role"]
           username?: string
+          email?: string
         }
         Relationships: []
       }

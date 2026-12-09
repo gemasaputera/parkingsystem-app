@@ -101,7 +101,7 @@ export default function PengaturanScreen() {
 
           {profile ? (
             <ProfileCard
-              email={authEmail ?? syntheticEmail(profile.username)}
+              email={profile.email ?? authEmail ?? syntheticEmail(profile.username)}
               full_name={profile.full_name}
               username={profile.username}
               role={profile.role}
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     backgroundColor: Brand.surface,
     borderRadius: 16,
     padding: 16,
-    marginTop: 32,
+    marginTop: 16,
   },
   cardTitle: {
     fontFamily: FontFamily.bold,
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     marginTop: 12,
   },
-  actions: { marginTop: 32 },
+  actions: { marginTop: 16 },
   priceRowButton: {
     flexDirection: 'row',
     alignItems: 'center',

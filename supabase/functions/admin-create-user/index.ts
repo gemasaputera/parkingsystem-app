@@ -30,6 +30,7 @@ Deno.serve(async (req) => {
       id: created.user!.id,
       username: cleanUsername,
       full_name: name.trim(),
+      email,
       role: 'penjaga',
       active: true,
       must_change_password: false,
