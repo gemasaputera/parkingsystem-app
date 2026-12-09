@@ -7,7 +7,7 @@ import { BarChart } from 'react-native-gifted-charts';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { LiveJakartaClock } from '@/components/live-jakarta-clock';
-import { Brand, FontFamily } from '@/constants/theme';
+import { Brand, FontFamily, FontPoppins } from '@/constants/theme';
 import { formatRupiah } from '@/utils/format';
 import { supabase } from '@/utils/supabase';
 
@@ -127,67 +127,69 @@ export default function AdminHomeScreen() {
           }>
           {error ? <ThemedText type="small">Gagal memuat data: {error}</ThemedText> : null}
           <View style={styles.header}>
-            <LiveJakartaClock style={styles.date} />
+            <LiveJakartaClock layout="stacked" weekdayStyle={styles.weekday} timeStyle={styles.datetime} />
           </View>
 
-        <View style={styles.card}>
-          <ThemedText type="small">Hari ini sudah masuk</ThemedText>
-          <Image
-            source={require('@/assets/images/admin-home-illustration.png')}
-            style={styles.cardIllustration}
-            resizeMode="contain"
-          />
-          <Text style={styles.count}>{todayCount == null ? '…' : `${todayCount} Motor`}</Text>
-        </View>
-
-        <View style={styles.chartSection}>
-          <View style={styles.chartHeader}>
-            <ThemedText type="small" style={styles.chartTitle}>
-              Analisa Harian
-            </ThemedText>
-            <View style={styles.rangeRow}>
-              {RANGES.map((r) => (
-                <Pressable
-                  key={r}
-                  accessibilityRole="button"
-                  onPress={() => setRangeDays(r)}
-                  style={[styles.rangeChip, rangeDays === r && styles.rangeChipActive]}>
-                  <Text style={[styles.rangeText, rangeDays === r && styles.rangeTextActive]}>
-                    {r} Hari
-                  </Text>
-                </Pressable>
-              ))}
+          <View style={styles.card}>
+            <View style={{ width: '100%', alignItems: 'flex-start' }}>
+              <ThemedText type="cardTitle">Hari ini sudah masuk</ThemedText>
             </View>
+            <Image
+              source={require('@/assets/images/admin-home-illustration.png')}
+              style={styles.cardIllustration}
+              resizeMode="contain"
+            />
+            <Text style={styles.count}>{todayCount == null ? '…' : `${todayCount} Motor`}</Text>
           </View>
-          {!rows ? (
-            <View style={styles.chartPlaceholder} />
-          ) : (
-            <>
-              <ScrollView horizontal showsHorizontalScrollIndicator={rangeDays === 30}>
-                <BarChart
-                  data={chartData}
-                  barWidth={16}
-                  barBorderRadius={4}
-                  height={200}
-                  spacing={rangeDays === 7 ? 24 : 12}
-                  noOfSections={4}
-                  yAxisThickness={0}
-                  xAxisThickness={0}
-                  yAxisTextStyle={{ color: Brand.textPlaceholder, fontSize: 11 }}
-                  xAxisLabelTextStyle={{ color: Brand.text, fontSize: 12 }}
-                  isAnimated
-                />
-              </ScrollView>
-              {selected ? (
-                <View style={styles.readout}>
-                  <Text style={styles.readoutText}>
-                    Hari ini: {selected.motorcycles} motor · {formatRupiah(selected.earnings)}
-                  </Text>
-                </View>
-              ) : null}
-            </>
-          )}
-        </View>
+
+          <View style={styles.chartSection}>
+            <View style={styles.chartHeader}>
+              <ThemedText type="small" style={styles.chartTitle}>
+                Analisa Harian
+              </ThemedText>
+              <View style={styles.rangeRow}>
+                {RANGES.map((r) => (
+                  <Pressable
+                    key={r}
+                    accessibilityRole="button"
+                    onPress={() => setRangeDays(r)}
+                    style={[styles.rangeChip, rangeDays === r && styles.rangeChipActive]}>
+                    <Text style={[styles.rangeText, rangeDays === r && styles.rangeTextActive]}>
+                      {r} Hari
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+            {!rows ? (
+              <View style={styles.chartPlaceholder} />
+            ) : (
+              <>
+                <ScrollView horizontal showsHorizontalScrollIndicator={rangeDays === 30}>
+                  <BarChart
+                    data={chartData}
+                    barWidth={16}
+                    barBorderRadius={4}
+                    height={200}
+                    spacing={rangeDays === 7 ? 24 : 12}
+                    noOfSections={4}
+                    yAxisThickness={0}
+                    xAxisThickness={0}
+                    yAxisTextStyle={{ color: Brand.textPlaceholder, fontSize: 11 }}
+                    xAxisLabelTextStyle={{ color: Brand.text, fontSize: 12 }}
+                    isAnimated
+                  />
+                </ScrollView>
+                {selected ? (
+                  <View style={styles.readout}>
+                    <Text style={styles.readoutText}>
+                      Hari ini: {selected.motorcycles} motor · {formatRupiah(selected.earnings)}
+                    </Text>
+                  </View>
+                ) : null}
+              </>
+            )}
+          </View>
         </ScrollView>
       </SafeAreaView>
     </ThemedView>
@@ -200,16 +202,18 @@ const styles = StyleSheet.create({
   scrollContent: { gap: 16, flexGrow: 1 },
   header: { marginTop: 16 },
   date: { fontFamily: FontFamily.bold, fontSize: 32, lineHeight: 38, color: Brand.text },
+  weekday: { fontFamily: FontFamily.bold, fontSize: 32, lineHeight: 38, color: Brand.text },
+  datetime: { fontFamily: FontPoppins.bold, fontSize: 16, color: Brand.text },
   card: {
     backgroundColor: Brand.surface,
     borderRadius: 12,
     padding: 16,
-    gap: 4,
+    gap: 16,
     alignSelf: 'stretch',
     alignItems: 'center',
   },
   cardIllustration: { width: 200, height: 150, maxWidth: '100%' },
-  count: { fontFamily: FontFamily.bold, fontSize: 32, lineHeight: 40, color: Brand.text },
+  count: { fontFamily: FontPoppins.bold, fontSize: 32, lineHeight: 40, color: Brand.text },
   chartSection: {
     backgroundColor: Brand.surface,
     borderRadius: 12,

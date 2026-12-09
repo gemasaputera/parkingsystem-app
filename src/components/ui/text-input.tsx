@@ -1,4 +1,4 @@
-import { forwardRef, useState } from 'react';
+import { forwardRef, useMemo, useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -26,6 +26,7 @@ export type TextInputProps = RNTextInputProps & {
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   containerStyle?: StyleProp<ViewStyle>;
+  isPassword?: boolean;
 };
 
 const statusColor: Record<InputStatus, string> = {
@@ -42,13 +43,16 @@ const statusColor: Record<InputStatus, string> = {
  * text, optional left/right icon slots.
  */
 export const TextInput = forwardRef<React.ElementRef<typeof RNTextInput>, TextInputProps>(function TextInput(
-  { label, type = 'bordered', status = 'default', helper, leftIcon, rightIcon, containerStyle, style, ...rest },
+  { label, type = 'bordered', status = 'default', helper, leftIcon, rightIcon, containerStyle, style, isPassword = false, ...rest },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
   const accent = statusColor[status];
 
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+
+  const passwordInput = useMemo(() => (label.toLowerCase() === "password" || isPassword), [isPassword, label]);
+  const isSecured = useMemo(() => passwordInput && !isPasswordVisible, [passwordInput, isPasswordVisible]);
 
   const handleTogglePasswordVisibility = () => {
     setIsPasswordVisible(!isPasswordVisible);
@@ -76,10 +80,10 @@ export const TextInput = forwardRef<React.ElementRef<typeof RNTextInput>, TextIn
             rest.onBlur?.(e);
           }}
           style={[styles.input, style]}
-          secureTextEntry={label.toLowerCase() === "password" && !isPasswordVisible}
+          secureTextEntry={isSecured}
           {...rest}
         />
-        {label.toLowerCase() === "password" ?
+        {passwordInput ?
           <Pressable style={styles.iconButton} onPress={handleTogglePasswordVisibility}>
             {isPasswordVisible ? <EyeOff size={20} color={Brand.text} /> : <Eye size={20} color={Brand.text} />}
           </Pressable> : null}

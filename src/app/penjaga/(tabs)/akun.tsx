@@ -10,6 +10,7 @@ import { Brand, FontFamily } from '@/constants/theme';
 import { supabase, type Profile } from '@/utils/supabase';
 import { Button } from '@/components/ui/button';
 import { SheetModal } from '@/components/ui/sheet-modal';
+import ProfileCard from '@/components/profile-card';
 
 /** Penjaga profile (PRF-1) — Figma `Home - Account`. */
 export default function AkunScreen() {
@@ -47,23 +48,7 @@ export default function AkunScreen() {
 
           {profile ? (
             <>
-              <View style={styles.profileBox}>
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>
-                    {profile.full_name
-                      .split(' ')
-                      .map((w) => w[0])
-                      .join('')
-                      .slice(0, 2)
-                      .toUpperCase()}
-                  </Text>
-                </View>
-                <View style={styles.profileInfo}>
-                  <Text style={styles.profileName}>{profile.full_name}</Text>
-                  <Text style={styles.profileMeta}>Petugas Parkir</Text>
-                  <Text style={styles.profileMeta}>@{profile.username}</Text>
-                </View>
-              </View>
+              <ProfileCard email={profile.username} full_name={profile.full_name} username={profile.username} role={profile.role} />
               <ProfileActions />
               <View style={{ marginTop: 16 }}>
                 <Button
@@ -111,26 +96,6 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   scrollContent: { paddingBottom: 24 },
   headerRow: { marginTop: 8, marginBottom: 16 },
-  profileBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: Brand.surface,
-    borderRadius: 12,
-    padding: 16,
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: Brand.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: { fontFamily: FontFamily.bold, fontSize: 16, color: Brand.surface },
-  profileInfo: { gap: 2 },
-  profileName: { fontFamily: FontFamily.bold, fontSize: 16, color: Brand.text },
-  profileMeta: { fontFamily: FontFamily.bold, fontSize: 13, color: Brand.textPlaceholder },
   sheetCopy: {
     fontFamily: FontFamily.regular,
     fontSize: 14,
