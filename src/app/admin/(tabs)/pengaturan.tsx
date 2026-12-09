@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LogOutIcon } from 'lucide-react-native';
+import { LogOutIcon, TagIcon } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/ui/text-input';
 import { SheetModal } from '@/components/ui/sheet-modal';
 import { ProfileActions } from '@/components/profile-actions';
 import { ThemedView } from '@/components/themed-view';
-import { Brand, FontFamily } from '@/constants/theme';
+import { Brand, FontFamily, FontPoppins } from '@/constants/theme';
 import { formatRupiah } from '@/utils/format';
 import { supabase, type Profile } from '@/utils/supabase';
+import ProfileCard from '@/components/profile-card';
 
 /** Pengaturan (SET-1) — Figma `Pengaturan` (node 76-849). */
 export default function PengaturanScreen() {
@@ -19,9 +20,12 @@ export default function PengaturanScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [email, setEmail] = useState<string | null>(null);
   const [showLogoutSheet, setShowLogoutSheet] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [showPriceSheet, setShowPriceSheet] = useState(false);
+  const [priceResult, setPriceResult] = useState<
+    { kind: 'success'; price: number } | { kind: 'error'; message: string } | null
+  >(null);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -45,7 +49,6 @@ export default function PengaturanScreen() {
       }
       setPrice(setting?.value ?? '0');
       setDraft(setting?.value ?? '');
-      setEmail(session?.session?.user.email ?? null);
       const uid = session?.session?.user.id;
       if (uid) {
         const { data: p2 } = await supabase.from('profiles').select('*').eq('id', uid).single();
@@ -67,12 +70,19 @@ export default function PengaturanScreen() {
     const { error: rpcError } = await supabase.rpc('set_price', { p_price: parsed });
     setBusy(false);
     if (rpcError) {
-      setError(rpcError.message);
+      setShowPriceSheet(false);
+      setPriceResult({ kind: 'error', message: rpcError.message });
       return;
     }
     setError(null);
     setPrice(String(parsed));
-    Alert.alert('Berhasil', `Harga parkir diubah menjadi ${formatRupiah(parsed)}.`);
+    setShowPriceSheet(false);
+    setPriceResult({ kind: 'success', price: parsed });
+  }
+
+  function closePriceSheet() {
+    setShowPriceSheet(false);
+    setError(null);
   }
 
   return (
@@ -86,25 +96,8 @@ export default function PengaturanScreen() {
           <Text style={styles.title}>Pengaturan</Text>
 
           {profile ? (
-            <View style={styles.profileCard}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>
-                  {profile.full_name
-                    .split(' ')
-                    .map((w) => w[0])
-                    .join('')
-                    .slice(0, 2)
-                    .toUpperCase()}
-                </Text>
-              </View>
-              <View style={styles.profileInfo}>
-                <Text style={styles.profileName}>{profile.full_name}</Text>
-                <Text style={styles.profileMeta}>{email ?? profile.username}</Text>
-                <Text style={styles.profileMeta}>
-                  {profile.role === 'admin' ? 'Admin' : 'Petugas Parkir'}
-                </Text>
-              </View>
-            </View>
+            <ProfileCard email={profile.username} full_name={profile.full_name} username={profile.username} role={profile.role} />
+
           ) : null}
 
           <View style={styles.card}>
@@ -115,16 +108,16 @@ export default function PengaturanScreen() {
               </Text>
               <Text style={styles.priceUnit}>/motor</Text>
             </View>
-            <TextInput
-              label="Harga Parkir"
-              placeholder="3000"
-              keyboardType="number-pad"
-              value={draft}
-              onChangeText={setDraft}
-              status={error ? 'error' : 'default'}
-              helper={error ?? undefined}
-            />
-            <Button label="Ubah" loading={busy} onPress={handleSave} style={styles.priceButton} />
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setShowPriceSheet(true)}
+              style={({ pressed }) => [styles.priceRowButton, pressed && styles.pressed]}>
+              <TagIcon size={16} color={Brand.textPlaceholder} />
+              <View style={styles.rowContent}>
+                <Text style={styles.rowTitle}>Ubah Harga</Text>
+                <Text style={styles.rowSubtitle}>Mengubah harga parkir per motor</Text>
+              </View>
+            </Pressable>
           </View>
 
           <ProfileActions title="Akun" style={styles.actions} />
@@ -137,6 +130,45 @@ export default function PengaturanScreen() {
           </View>
         </ScrollView>
       </SafeAreaView>
+
+      {/* Harga Parkir form sheet. */}
+      <SheetModal visible={showPriceSheet} onClose={closePriceSheet} title="Ubah Harga Parkir">
+        <TextInput
+          label="Harga Parkir"
+          placeholder="3000"
+          keyboardType="number-pad"
+          value={draft}
+          onChangeText={setDraft}
+          status={error ? 'error' : 'default'}
+          helper={error ?? undefined}
+        />
+        <View style={styles.sheetActions}>
+          <Button label="Batal" variant="secondary" onPress={closePriceSheet} />
+          <Button label="Ubah" loading={busy} onPress={handleSave} />
+        </View>
+      </SheetModal>
+
+      {/* Harga Parkir result sheet — same pattern as Ubah Password. */}
+      <SheetModal visible={priceResult !== null} onClose={() => setPriceResult(null)}>
+        <Text style={styles.resultTitle}>
+          {priceResult?.kind === 'error' ? 'Gagal Mengubah Harga' : 'Berhasil Mengubah Harga'}
+        </Text>
+        <Image
+          source={
+            priceResult?.kind === 'error'
+              ? require('@/assets/images/failed-illustration-man-put-hand-on-head.png')
+              : require('@/assets/images/success-illustration-ok-hands.png')
+          }
+          style={styles.resultImage}
+          resizeMode="contain"
+        />
+        <Text style={styles.resultCopy}>
+          {priceResult?.kind === 'error'
+            ? priceResult.message
+            : `Harga parkir diubah menjadi ${formatRupiah(priceResult?.price ?? 0)}.`}
+        </Text>
+        <Button label="Oke" onPress={() => setPriceResult(null)} />
+      </SheetModal>
 
       <SheetModal visible={showLogoutSheet} onClose={() => setShowLogoutSheet(false)} title="Keluar dari Parkirin?">
         <Text style={styles.sheetCopy}>
@@ -217,10 +249,10 @@ const styles = StyleSheet.create({
     gap: 2,
     marginBottom: 16,
   },
-  priceValue: { fontFamily: FontFamily.bold, fontSize: 36, lineHeight: 44, color: Brand.text },
+  priceValue: { fontFamily: FontPoppins.bold, fontSize: 32, lineHeight: 44, color: Brand.text },
   priceUnit: {
-    fontFamily: FontFamily.regular,
-    fontSize: 16,
+    fontFamily: FontPoppins.regular,
+    fontSize: 14,
     lineHeight: 24,
     color: Brand.textPlaceholder,
   },
@@ -231,6 +263,38 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   actions: { marginTop: 32 },
+  priceRowButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  rowContent: { flex: 1, gap: 2 },
+  rowTitle: { fontFamily: FontFamily.bold, fontSize: 16, lineHeight: 22, color: Brand.text },
+  rowSubtitle: {
+    fontFamily: FontFamily.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Brand.textPlaceholder,
+  },
+  pressed: { opacity: 0.6 },
+  resultTitle: {
+    fontFamily: FontFamily.bold,
+    fontSize: 26,
+    lineHeight: 34,
+    color: Brand.text,
+    textAlign: 'center',
+    marginTop: 8,
+  },
+  resultImage: { width: 200, height: 183, alignSelf: 'center' },
+  resultCopy: {
+    fontFamily: FontFamily.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Brand.text,
+    textAlign: 'center',
+  },
   sheetCopy: {
     fontFamily: FontFamily.regular,
     fontSize: 14,
