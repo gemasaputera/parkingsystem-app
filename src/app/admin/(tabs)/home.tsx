@@ -144,7 +144,7 @@ export default function AdminHomeScreen() {
 
           <View style={styles.chartSection}>
             <View style={styles.chartHeader}>
-              <ThemedText type="small" style={styles.chartTitle}>
+              <ThemedText type="cardTitle">
                 Analisa Harian
               </ThemedText>
               <View style={styles.rangeRow}>
@@ -177,6 +177,8 @@ export default function AdminHomeScreen() {
                     xAxisThickness={0}
                     yAxisTextStyle={{ color: Brand.textPlaceholder, fontSize: 11 }}
                     xAxisLabelTextStyle={{ color: Brand.text, fontSize: 12 }}
+                    showValuesAsTopLabel
+                    topLabelTextStyle={{ color: Brand.text, fontSize: 10, fontFamily: FontPoppins.bold }}
                     isAnimated
                   />
                 </ScrollView>
@@ -228,19 +230,21 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   chartTitle: { marginBottom: 0 },
-  rangeRow: { flexDirection: 'row', gap: 8 },
+  rangeRow: { flexDirection: 'row', gap: 8,  },
   rangeChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
     backgroundColor: Brand.background,
+    alignItems: 'center', 
+    justifyContent: 'center',
   },
   rangeChipActive: {
     backgroundColor: Brand.primary,
   },
-  rangeText: { fontFamily: FontFamily.medium, fontSize: 12, color: Brand.text },
+  rangeText: { fontFamily: FontPoppins.semiBold, fontSize: 12, color: Brand.text },
   rangeTextActive: { color: Brand.surface },
   chartPlaceholder: { height: 200 },
   readout: { marginTop: 8 },
-  readoutText: { fontFamily: FontFamily.medium, fontSize: 14, color: Brand.text },
+  readoutText: { fontFamily: FontPoppins.semiBold, fontSize: 14, color: Brand.text },
 });
