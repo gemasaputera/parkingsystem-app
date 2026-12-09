@@ -16,3 +16,12 @@ export const supabase = createClient<Database>(
   })
 
 export type Profile = Database['public']['Tables']['profiles']['Row']
+
+/** The login email domain for accounts created via admin-create-user
+ *  (mirrors `syntheticEmail` in the edge function's _shared/admin.ts).
+ *  Profiles store no email column — it is derived from the username. */
+export const SYNTHETIC_EMAIL_DOMAIN = '@parkir.local';
+
+export function syntheticEmail(username: string): string {
+  return `${username.trim().toLowerCase()}${SYNTHETIC_EMAIL_DOMAIN}`;
+}

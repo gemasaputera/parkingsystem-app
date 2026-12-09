@@ -8,14 +8,11 @@ import { TextInput } from '@/components/ui/text-input';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Brand, FontFamily } from '@/constants/theme';
-import { supabase } from '@/utils/supabase';
-
-const SYNTHETIC_EMAIL_DOMAIN = '@parkir.local';
+import { supabase, syntheticEmail } from '@/utils/supabase';
 
 /** Attendants log in with a bare username (AUTH-1); admins use their email. */
 function toEmail(input: string): string {
-  const value = input.trim();
-  return value.includes('@') ? value : `${value}${SYNTHETIC_EMAIL_DOMAIN}`.toLowerCase();
+  return input.includes('@') ? input : syntheticEmail(input);
 }
 
 export default function LoginScreen() {

@@ -8,7 +8,7 @@ import { TextInput } from '@/components/ui/text-input';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Brand, FontFamily, Radius } from '@/constants/theme';
-import { supabase } from '@/utils/supabase';
+import { supabase, SYNTHETIC_EMAIL_DOMAIN, syntheticEmail } from '@/utils/supabase';
 
 function generatePassword(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789#$%&';
@@ -110,7 +110,8 @@ export default function PetugasCreateScreen() {
           </Pressable>
         </View>
         <ThemedText type="small">
-          Email login otomatis: {username.trim().toLowerCase() || 'username'}@parkir.local
+          Email login otomatis:{' '}
+          {username.trim() ? syntheticEmail(username) : `username${SYNTHETIC_EMAIL_DOMAIN}`}
         </ThemedText>
         <Button label="Tambah" loading={busy} onPress={handleCreate} />
       </View>

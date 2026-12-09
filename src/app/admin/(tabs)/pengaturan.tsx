@@ -10,7 +10,7 @@ import { ProfileActions } from '@/components/profile-actions';
 import { ThemedView } from '@/components/themed-view';
 import { Brand, FontFamily, FontPoppins } from '@/constants/theme';
 import { formatRupiah } from '@/utils/format';
-import { supabase, type Profile } from '@/utils/supabase';
+import { supabase, syntheticEmail, type Profile } from '@/utils/supabase';
 import ProfileCard from '@/components/profile-card';
 
 /** Pengaturan (SET-1) — Figma `Pengaturan` (node 76-849). */
@@ -96,7 +96,7 @@ export default function PengaturanScreen() {
           <Text style={styles.title}>Pengaturan</Text>
 
           {profile ? (
-            <ProfileCard email={profile.username} full_name={profile.full_name} username={profile.username} role={profile.role} />
+            <ProfileCard email={syntheticEmail(profile.username)} full_name={profile.full_name} username={profile.username} role={profile.role} />
 
           ) : null}
 
