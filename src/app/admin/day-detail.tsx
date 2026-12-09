@@ -75,6 +75,7 @@ export default function DayDetailScreen() {
   function closeVoidSheet() {
     setVoidEntry(null);
     setVoidError(null);
+    setVoidReason('');
   }
 
   async function handleVoid() {
@@ -95,6 +96,8 @@ export default function DayDetailScreen() {
       return;
     }
     setVoidEntry(null);
+    setVoidReason('');
+    setVoidError(null);
     setVoidResult({ kind: 'success', plate: voidEntry.plate });
     load();
   }
@@ -270,11 +273,10 @@ const styles = StyleSheet.create({
   },
   voidText: { fontFamily: FontFamily.semiBold, fontSize: 13, color: Brand.primary },
   sheetCopy: {
-    fontFamily: FontFamily.regular,
+    fontFamily: FontFamily.semiBold,
     fontSize: 14,
     lineHeight: 20,
-    color: Brand.textPlaceholder,
-    textAlign: 'center',
+    color: Brand.textSubtitle,
   },
   voidPlate: {
     fontFamily: FontPoppins.bold,
@@ -283,5 +285,5 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     textAlign: 'center',
   },
-  sheetActions: { flexDirection: 'row', gap: 12 },
+  sheetActions: { flexDirection: 'column', gap: 12, marginTop: 16, alignSelf: 'stretch' },
 });
