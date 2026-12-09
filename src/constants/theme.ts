@@ -89,8 +89,17 @@ export const Fonts = Platform.select({
   },
 });
 
-/** Loaded in `src/app/_layout.tsx` via @expo-google-fonts/{poppins,raleway}. */
+/** Loaded in `src/app/_layout.tsx` via @expo-google-fonts/{poppins,raleway}.
+ *  Raleway mirrors the existing Figma screens; Poppins is available for
+ *  opt-in use where a design calls for it. */
 export const FontFamily = {
+  regular: 'Raleway_400Regular',
+  medium: 'Raleway_500Medium',
+  semiBold: 'Raleway_600SemiBold',
+  bold: 'Raleway_700Bold',
+} as const;
+
+export const FontPoppins = {
   regular: 'Poppins_400Regular',
   medium: 'Poppins_500Medium',
   semiBold: 'Poppins_600SemiBold',

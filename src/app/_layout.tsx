@@ -9,6 +9,12 @@ import {
   Poppins_700Bold,
   useFonts,
 } from '@expo-google-fonts/poppins';
+import {
+  Raleway_400Regular,
+  Raleway_500Medium,
+  Raleway_600SemiBold,
+  Raleway_700Bold,
+} from '@expo-google-fonts/raleway';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { useSyncEngine } from '@/hooks/use-sync-engine';
@@ -29,6 +35,11 @@ export default function RootLayout() {
   // The Figma design is light-only for this slice; dark mode is a non-goal.
 
   const [fontsLoaded] = useFonts({
+    // Both families are loaded so either theme constant can be used freely.
+    Raleway_400Regular,
+    Raleway_500Medium,
+    Raleway_600SemiBold,
+    Raleway_700Bold,
     Poppins_400Regular,
     Poppins_500Medium,
     Poppins_600SemiBold,
