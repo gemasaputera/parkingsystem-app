@@ -153,6 +153,7 @@ export default function PetugasCreateScreen() {
         title={created?.role === 'admin' ? 'Berhasil Menambah Admin' : 'Berhasil Menambah Petugas'}
         message="Password berikut hanya ditampilkan sekali — salin dan bagikan:"
         detail={created ? <Text style={styles.password}>{created.password}</Text> : undefined}
+        copyText={created?.password}
       />
       <ResultSheet
         visible={createError !== null}

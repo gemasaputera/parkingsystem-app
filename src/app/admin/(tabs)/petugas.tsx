@@ -395,6 +395,7 @@ export default function PetugasScreen() {
               <Text style={styles.password}>{resetResult.password}</Text>
             ) : undefined
           }
+          copyText={resetResult?.kind === 'success' ? resetResult.password : undefined}
         />
         <ResultSheet
           visible={toggleResult !== null}
