@@ -20,6 +20,9 @@ export default function PengaturanScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  /** The logged-in user's real email from the auth session (auth.users is
+   *  not client-readable; this is the authoritative source for own email). */
+  const [authEmail, setAuthEmail] = useState<string | null>(null);
   const [showLogoutSheet, setShowLogoutSheet] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [showPriceSheet, setShowPriceSheet] = useState(false);
@@ -49,6 +52,7 @@ export default function PengaturanScreen() {
       }
       setPrice(setting?.value ?? '0');
       setDraft(setting?.value ?? '');
+      setAuthEmail(session?.session?.user.email ?? null);
       const uid = session?.session?.user.id;
       if (uid) {
         const { data: p2 } = await supabase.from('profiles').select('*').eq('id', uid).single();
@@ -96,7 +100,12 @@ export default function PengaturanScreen() {
           <Text style={styles.title}>Pengaturan</Text>
 
           {profile ? (
-            <ProfileCard email={syntheticEmail(profile.username)} full_name={profile.full_name} username={profile.username} role={profile.role} />
+            <ProfileCard
+              email={authEmail ?? syntheticEmail(profile.username)}
+              full_name={profile.full_name}
+              username={profile.username}
+              role={profile.role}
+            />
 
           ) : null}
 
