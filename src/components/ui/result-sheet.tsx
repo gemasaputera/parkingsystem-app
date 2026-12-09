@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import { Image, StyleSheet, Text } from 'react-native';
 
 import { Button } from '@/components/ui/button';
@@ -11,12 +12,14 @@ type ResultSheetProps = {
   kind: 'success' | 'error';
   title: string;
   message: string;
+  /** Optional extra content under the message (e.g. a generated password). */
+  detail?: ReactNode;
 };
 
 /** Outcome bottom sheet (Figma `User - Reset Password - Success` /
  *  `38-1657`): centered title, illustration, message, and an Oke button.
  *  Used by password change, price change, and petugas delete flows. */
-export function ResultSheet({ visible, onClose, kind, title, message }: ResultSheetProps) {
+export function ResultSheet({ visible, onClose, kind, title, message, detail }: ResultSheetProps) {
   return (
     <SheetModal visible={visible} onClose={onClose}>
       <Text style={styles.title}>{title}</Text>
@@ -30,6 +33,7 @@ export function ResultSheet({ visible, onClose, kind, title, message }: ResultSh
         resizeMode="contain"
       />
       <Text style={styles.message}>{message}</Text>
+      {detail}
       <Button label="Oke" onPress={onClose} />
     </SheetModal>
   );
