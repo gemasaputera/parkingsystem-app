@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LogOutIcon } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/ui/text-input';
+import { SheetModal } from '@/components/ui/sheet-modal';
 import { ProfileActions } from '@/components/profile-actions';
 import { ThemedView } from '@/components/themed-view';
 import { Brand, FontFamily } from '@/constants/theme';
@@ -18,6 +20,16 @@ export default function PengaturanScreen() {
   const [error, setError] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [email, setEmail] = useState<string | null>(null);
+  const [showLogoutSheet, setShowLogoutSheet] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    // The root session bootstrap picks up SIGNED_OUT and routes back to login.
+    await supabase.auth.signOut();
+    setLoggingOut(false);
+    setShowLogoutSheet(false);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -116,8 +128,34 @@ export default function PengaturanScreen() {
           </View>
 
           <ProfileActions title="Akun" style={styles.actions} />
+          <View style={{ marginTop: 16 }}>
+            <Button
+              label="Keluar"
+              leftIcon={<LogOutIcon color={Brand.surface} />}
+              onPress={() => setShowLogoutSheet(true)}
+            />
+          </View>
         </ScrollView>
       </SafeAreaView>
+
+      <SheetModal visible={showLogoutSheet} onClose={() => setShowLogoutSheet(false)} title="Keluar dari Parkirin?">
+        <Text style={styles.sheetCopy}>
+          Sesi kamu akan diakhiri. Kamu perlu login lagi untuk melanjutkan.
+        </Text>
+        <View style={styles.sheetActions}>
+          <Button
+            label={loggingOut ? 'Keluar…' : 'Keluar'}
+            loading={loggingOut}
+            onPress={handleLogout}
+          />
+          <Button
+            label="Batal"
+            variant="secondary"
+            disabled={loggingOut}
+            onPress={() => setShowLogoutSheet(false)}
+          />
+        </View>
+      </SheetModal>
     </ThemedView>
   );
 }
@@ -193,4 +231,12 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   actions: { marginTop: 32 },
+  sheetCopy: {
+    fontFamily: FontFamily.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Brand.textPlaceholder,
+    textAlign: 'center',
+  },
+  sheetActions: { gap: 8 },
 });

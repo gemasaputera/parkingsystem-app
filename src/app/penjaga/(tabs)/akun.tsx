@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { LogOutIcon } from 'lucide-react-native';
 
 import { ProfileActions } from '@/components/profile-actions';
@@ -9,10 +9,10 @@ import { ThemedView } from '@/components/themed-view';
 import { Brand, FontFamily } from '@/constants/theme';
 import { supabase, type Profile } from '@/utils/supabase';
 import { Button } from '@/components/ui/button';
+import { SheetModal } from '@/components/ui/sheet-modal';
 
 /** Penjaga profile (PRF-1) — Figma `Home - Account`. */
 export default function AkunScreen() {
-  const insets = useSafeAreaInsets();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [showLogoutSheet, setShowLogoutSheet] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -79,38 +79,28 @@ export default function AkunScreen() {
         </ScrollView>
       </SafeAreaView>
 
-      {/* Logout confirmation — bottom sheet styled Modal (plain RN hosts its
-          own content, unlike @expo/ui's native bridge). */}
-      <Modal
+      {/* Logout confirmation — shared bottom sheet. */}
+      <SheetModal
         visible={showLogoutSheet}
-        transparent
-        animationType="slide"
-        statusBarTranslucent
-        onRequestClose={() => setShowLogoutSheet(false)}>
-        <View style={styles.backdrop}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => setShowLogoutSheet(false)} />
-          <View style={[styles.sheet, { paddingBottom: insets.bottom + 24 }]}>
-            <View style={styles.grabber} />
-            <Text style={styles.sheetTitle}>Keluar dari Parkirin?</Text>
-            <Text style={styles.sheetCopy}>
-              Sesi kamu akan diakhiri. Kamu perlu login lagi untuk melanjutkan.
-            </Text>
-            <View style={styles.sheetActions}>
-              <Button
-                label={loggingOut ? 'Keluar…' : 'Keluar'}
-                loading={loggingOut}
-                onPress={handleLogout}
-              />
-              <Button
-                label="Batal"
-                variant="secondary"
-                disabled={loggingOut}
-                onPress={() => setShowLogoutSheet(false)}
-              />
-            </View>
-          </View>
+        onClose={() => setShowLogoutSheet(false)}
+        title="Keluar dari Parkirin?">
+        <Text style={styles.sheetCopy}>
+          Sesi kamu akan diakhiri. Kamu perlu login lagi untuk melanjutkan.
+        </Text>
+        <View style={styles.sheetActions}>
+          <Button
+            label={loggingOut ? 'Keluar…' : 'Keluar'}
+            loading={loggingOut}
+            onPress={handleLogout}
+          />
+          <Button
+            label="Batal"
+            variant="secondary"
+            disabled={loggingOut}
+            onPress={() => setShowLogoutSheet(false)}
+          />
         </View>
-      </Modal>
+      </SheetModal>
     </ThemedView>
   );
 }
@@ -141,30 +131,6 @@ const styles = StyleSheet.create({
   profileInfo: { gap: 2 },
   profileName: { fontFamily: FontFamily.bold, fontSize: 16, color: Brand.text },
   profileMeta: { fontFamily: FontFamily.bold, fontSize: 13, color: Brand.textPlaceholder },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.55)', justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: Brand.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    gap: 12,
-  },
-  grabber: {
-    alignSelf: 'center',
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: Brand.border,
-  },
-  sheetTitle: {
-    fontFamily: FontFamily.bold,
-    fontSize: 20,
-    lineHeight: 28,
-    color: Brand.text,
-    textAlign: 'center',
-    marginTop: 4,
-  },
   sheetCopy: {
     fontFamily: FontFamily.regular,
     fontSize: 14,

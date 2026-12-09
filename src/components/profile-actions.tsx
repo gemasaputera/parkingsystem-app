@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import Feather from '@expo/vector-icons/Feather';
+import { KeyRoundIcon } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/ui/text-input';
+import { SheetModal } from '@/components/ui/sheet-modal';
 import { Brand, FontFamily } from '@/constants/theme';
 import { supabase } from '@/utils/supabase';
-
-type Mode = 'closed' | 'form';
 
 type ProfileActionsProps = {
   /** Optional card heading (the Pengaturan design labels this card "Akun"). */
@@ -16,12 +15,12 @@ type ProfileActionsProps = {
 };
 
 /**
- * Shared profile actions (PRF-1 / AUTH-6): change own password and logout.
- * Used by the Akun tab (penjaga) and the Pengaturan screen (admin).
+ * Shared profile action (PRF-1 / AUTH-6): change own password in a bottom
+ * sheet. Used by the Akun tab (penjaga) and the Pengaturan screen (admin).
+ * Logout lives in each screen, not here.
  */
 export function ProfileActions({ title, style }: ProfileActionsProps) {
-  const [mode, setMode] = useState<Mode>('closed');
-  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const [showPasswordSheet, setShowPasswordSheet] = useState(false);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -72,95 +71,69 @@ export function ProfileActions({ title, style }: ProfileActionsProps) {
     setNext('');
     setConfirm('');
     setSuccess(true);
+    setShowPasswordSheet(false);
   }
 
-  async function handleLogout() {
-    await supabase.auth.signOut();
-  }
-
-  const closeForm = () => {
-    setMode('closed');
+  function closeSheet() {
+    setShowPasswordSheet(false);
     setError(null);
-  };
+  }
 
   return (
     <View style={[styles.card, style]}>
       {title ? <Text style={styles.cardTitle}>{title}</Text> : null}
 
-      {mode === 'closed' ? (
-        <>
-          {success ? <Text style={styles.success}>Password berhasil diubah.</Text> : null}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              setSuccess(false);
-              setMode('form');
-            }}
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-            <Feather name="key" size={22} color={Brand.textPlaceholder} />
-            <View style={styles.rowContent}>
-              <Text style={styles.rowTitle}>Ubah Password</Text>
-              <Text style={styles.rowSubtitle}>Mengubah data password saat ini</Text>
-            </View>
-          </Pressable>
-        </>
-      ) : (
-        <View style={styles.form}>
+      {success ? <Text style={styles.success}>Password berhasil diubah.</Text> : null}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          setSuccess(false);
+          setShowPasswordSheet(true);
+        }}
+        style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+        <KeyRoundIcon size={16} color={Brand.textPlaceholder} />
+        <View style={styles.rowContent}>
           <Text style={styles.rowTitle}>Ubah Password</Text>
-          <TextInput
-            label="Password Saat Ini"
-            placeholder="Password saat ini"
-            secureTextEntry
-            value={current}
-            onChangeText={setCurrent}
-            status={error ? 'error' : 'default'}
-          />
-          <TextInput
-            label="Password Baru"
-            placeholder="Minimal 8 karakter"
-            secureTextEntry
-            value={next}
-            onChangeText={setNext}
-            status={error ? 'error' : 'default'}
-          />
-          <TextInput
-            label="Konfirmasi Password Baru"
-            placeholder="Ulangi password baru"
-            secureTextEntry
-            value={confirm}
-            onChangeText={setConfirm}
-            status={error ? 'error' : 'default'}
-            helper={error ?? undefined}
-          />
-          <View style={styles.buttonRow}>
-            <Button label="Batal" variant="secondary" style={styles.half} onPress={closeForm} />
-            <Button label="Simpan" loading={busy} style={styles.half} onPress={handleChangePassword} />
-          </View>
+          <Text style={styles.rowSubtitle}>Mengubah data password saat ini</Text>
         </View>
-      )}
+      </Pressable>
 
-      {confirmingLogout ? (
-        <View style={styles.form}>
-          <Text style={styles.rowSubtitle}>Yakin ingin keluar?</Text>
-          <View style={styles.buttonRow}>
-            <Button
-              label="Batal"
-              variant="secondary"
-              style={styles.half}
-              onPress={() => setConfirmingLogout(false)}
-            />
-            <Button label="Ya, Keluar" style={styles.half} onPress={handleLogout} />
-          </View>
+      <SheetModal visible={showPasswordSheet} onClose={closeSheet} title="Ubah Password">
+        <TextInput
+          label="Password Saat Ini"
+          placeholder="Password saat ini"
+          secureTextEntry
+          value={current}
+          onChangeText={setCurrent}
+          status={error ? 'error' : 'default'}
+        />
+        <TextInput
+          label="Password Baru"
+          placeholder="Minimal 8 karakter"
+          secureTextEntry
+          value={next}
+          onChangeText={setNext}
+          status={error ? 'error' : 'default'}
+        />
+        <TextInput
+          label="Konfirmasi Password Baru"
+          placeholder="Ulangi password baru"
+          secureTextEntry
+          value={confirm}
+          onChangeText={setConfirm}
+          status={error ? 'error' : 'default'}
+          helper={error ?? undefined}
+        />
+        <View style={styles.buttonRow}>
+          <Button label="Batal" variant="secondary" style={styles.half} onPress={closeSheet} />
+          <Button
+            label="Simpan"
+            loading={busy}
+            style={styles.half}
+            onPress={handleChangePassword}
+          />
         </View>
-      ) : (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setConfirmingLogout(true)}
-          style={({ pressed }) => [styles.logoutRow, pressed && styles.pressed]}>
-          <Feather name="log-out" size={22} color={Brand.primary} />
-          <Text style={styles.logoutText}>Keluar</Text>
-        </Pressable>
-      )}
+      </SheetModal>
     </View>
   );
 }
@@ -189,7 +162,6 @@ const styles = StyleSheet.create({
   rowContent: { flex: 1, gap: 2 },
   rowTitle: { fontFamily: FontFamily.bold, fontSize: 16, lineHeight: 22, color: Brand.text },
   rowSubtitle: { fontFamily: FontFamily.regular, fontSize: 14, lineHeight: 20, color: Brand.textPlaceholder },
-  form: { gap: 12 },
   buttonRow: { flexDirection: 'row', gap: 12 },
   half: { flex: 1 },
   success: {
@@ -199,14 +171,5 @@ const styles = StyleSheet.create({
     color: Brand.success,
     marginBottom: 8,
   },
-  logoutRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    marginTop: 12,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  logoutText: { fontFamily: FontFamily.bold, fontSize: 16, lineHeight: 22, color: Brand.primary },
   pressed: { opacity: 0.6 },
 });
