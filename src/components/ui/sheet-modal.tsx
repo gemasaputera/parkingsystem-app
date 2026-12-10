@@ -2,7 +2,6 @@ import { type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -26,7 +25,8 @@ type SheetModalProps = {
  * Bottom sheet styled Modal (plain RN hosts its own content, unlike
  * @expo/ui's native bridge). Slides up over a dimmed backdrop; tap outside,
  * hardware back, or `onClose` dismisses. Wrap TextInputs freely — the sheet
- * rises above the keyboard on iOS and defers to Android's resize behavior.
+ * rises above the keyboard on both platforms (`padding` avoidance; the KAV
+ * must span the full backdrop so it can measure the keyboard overlap).
  */
 export function SheetModal({ visible, onClose, title, children, style }: SheetModalProps) {
   const insets = useSafeAreaInsets();
@@ -40,9 +40,7 @@ export function SheetModal({ visible, onClose, title, children, style }: SheetMo
       onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.avoiding}>
+        <KeyboardAvoidingView behavior="padding" style={styles.avoiding}>
           <View style={[styles.sheet, { paddingBottom: insets.bottom + 24 }, style]}>
             <View style={styles.grabber} />
             {title ? <Text style={styles.title}>{title}</Text> : null}
@@ -56,7 +54,7 @@ export function SheetModal({ visible, onClose, title, children, style }: SheetMo
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.55)', justifyContent: 'flex-end' },
-  avoiding: { justifyContent: 'flex-end' },
+  avoiding: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: Brand.surface,
     borderTopLeftRadius: 24,
